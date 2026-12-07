@@ -1,0 +1,31 @@
+{
+ "settings": {
+  "seeds": [
+   0
+  ],
+  "n_train": 125973,
+  "iters": 400000,
+  "N": 2000,
+  "smoke": false
+ },
+ "seeds": {
+  "0": {
+   "test_acc": 0.7703158268275373,
+   "false_alarm_rate": 0.03367315415508187,
+   "detection_rate": 0.6219901815631574,
+   "detection_by_family": {
+    "DoS": 0.7756032171581769,
+    "Probe": 0.8463444857496902,
+    "R2L": 0.05095320623916811,
+    "U2R": 0.0
+   },
+   "detection_unseen_attack_names": 0.42693333333333333,
+   "train_seconds": 1653.8,
+   "rules": 1701
+  }
+ },
+ "summary": {
+  "test_acc_mean": 0.7703158268275373,
+  "test_acc_std": 0.0
+ }
+}

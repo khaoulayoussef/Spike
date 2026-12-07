@@ -1,0 +1,246 @@
+{
+  "settings": {
+    "seeds": [
+      0
+    ],
+    "targets": [
+      0.7704,
+      0.7563,
+      0.7782
+    ],
+    "snn_widths": [
+      16
+    ],
+    "snn_epochs": 30,
+    "mlp_widths": [
+      2,
+      4,
+      8,
+      16,
+      32,
+      64
+    ],
+    "mlp_epochs": 30,
+    "T": 20,
+    "lr": 0.002,
+    "batch": 512,
+    "passes": 5,
+    "trees": 200,
+    "smoke": false
+  },
+  "device": "cuda",
+  "seeds": {
+    "0": {
+      "target_ucs_acc": 0.7704,
+      "snn_A": {
+        "test_acc": 0.8044268985095813,
+        "false_alarm_rate": 0.02821542580578725,
+        "detection_rate": 0.6777838385412608,
+        "detection_by_family": {
+          "DoS": 0.8182305630026809,
+          "Probe": 0.9144981412639405,
+          "R2L": 0.1220103986135182,
+          "U2R": 0.417910447761194
+        },
+        "width": 16,
+        "val_acc": 0.9950385093688965,
+        "params": 2122,
+        "train_seconds": 539.0,
+        "detection_unseen_attack_names": 0.4344,
+        "gap_to_target": 0.034026898509581294
+      },
+      "mlp_A": {
+        "test_acc": 0.7733765081618169,
+        "false_alarm_rate": 0.07579034085058181,
+        "detection_rate": 0.6592379022831761,
+        "detection_by_family": {
+          "DoS": 0.8146112600536193,
+          "Probe": 0.8996282527881041,
+          "R2L": 0.06447140381282496,
+          "U2R": 0.2835820895522388
+        },
+        "width": 4,
+        "val_acc": 0.9944431185722351,
+        "params": 508,
+        "train_seconds": 21.7,
+        "detection_unseen_attack_names": 0.38826666666666665,
+        "gap_to_target": 0.0029765081618169376
+      },
+      "forest": {
+        "test_acc": 0.7736870120652946,
+        "val_acc": 0.9991664682067158,
+        "false_alarm_rate": 0.027494593759654,
+        "detection_rate": 0.623236967193953,
+        "detection_by_family": {
+          "DoS": 0.8036193029490617,
+          "Probe": 0.7608426270136307,
+          "R2L": 0.053032928942807624,
+          "U2R": 0.11940298507462686
+        },
+        "trees": 200,
+        "train_seconds": 26.6,
+        "detection_unseen_attack_names": 0.27093333333333336
+      },
+      "snn_A_within_1_point": false,
+      "mlp_A_within_1_point": true,
+      "snn_grid": [
+        {
+          "test_acc": 0.8044268985095813,
+          "false_alarm_rate": 0.02821542580578725,
+          "detection_rate": 0.6777838385412608,
+          "detection_by_family": {
+            "DoS": 0.8182305630026809,
+            "Probe": 0.9144981412639405,
+            "R2L": 0.1220103986135182,
+            "U2R": 0.417910447761194
+          },
+          "width": 16,
+          "val_acc": 0.9950385093688965,
+          "params": 2122,
+          "train_seconds": 539.0,
+          "detection_unseen_attack_names": 0.4344,
+          "gap_to_target": 0.034026898509581294
+        }
+      ],
+      "mlp_grid": [
+        {
+          "test_acc": 0.7738200851667849,
+          "false_alarm_rate": 0.07630522088353414,
+          "detection_rate": 0.6604067638120471,
+          "detection_by_family": {
+            "DoS": 0.8099195710455764,
+            "Probe": 0.9520859149111938,
+            "R2L": 0.03535528596187175,
+            "U2R": 0.3880597014925373
+          },
+          "width": 2,
+          "val_acc": 0.9922997355461121,
+          "params": 258,
+          "train_seconds": 19.4,
+          "detection_unseen_attack_names": 0.416,
+          "gap_to_target": 0.0034200851667849363
+        },
+        {
+          "test_acc": 0.7733765081618169,
+          "false_alarm_rate": 0.07579034085058181,
+          "detection_rate": 0.6592379022831761,
+          "detection_by_family": {
+            "DoS": 0.8146112600536193,
+            "Probe": 0.8996282527881041,
+            "R2L": 0.06447140381282496,
+            "U2R": 0.2835820895522388
+          },
+          "width": 4,
+          "val_acc": 0.9944431185722351,
+          "params": 508,
+          "train_seconds": 21.7,
+          "detection_unseen_attack_names": 0.38826666666666665,
+          "gap_to_target": 0.0029765081618169376
+        },
+        {
+          "test_acc": 0.8238999290276792,
+          "false_alarm_rate": 0.02955411389146329,
+          "detection_rate": 0.7130055326112367,
+          "detection_by_family": {
+            "DoS": 0.8788203753351207,
+            "Probe": 0.9223461379595208,
+            "R2L": 0.11334488734835356,
+            "U2R": 0.5074626865671642
+          },
+          "width": 8,
+          "val_acc": 0.9964674115180969,
+          "params": 1030,
+          "train_seconds": 21.4,
+          "detection_unseen_attack_names": 0.5264,
+          "gap_to_target": 0.053499929027679194
+        },
+        {
+          "test_acc": 0.7907203690560681,
+          "false_alarm_rate": 0.07589331685717228,
+          "detection_rate": 0.6897841502376685,
+          "detection_by_family": {
+            "DoS": 0.8526809651474531,
+            "Probe": 0.8715406856670798,
+            "R2L": 0.12478336221837089,
+            "U2R": 0.31343283582089554
+          },
+          "width": 16,
+          "val_acc": 0.9965865015983582,
+          "params": 2122,
+          "train_seconds": 19.6,
+          "detection_unseen_attack_names": 0.44506666666666667,
+          "gap_to_target": 0.020320369056068155
+        },
+        {
+          "test_acc": 0.8133427963094393,
+          "false_alarm_rate": 0.03099577798372979,
+          "detection_rate": 0.6955505337800982,
+          "detection_by_family": {
+            "DoS": 0.8621983914209115,
+            "Probe": 0.8248657579512598,
+            "R2L": 0.161525129982669,
+            "U2R": 0.4626865671641791
+          },
+          "width": 32,
+          "val_acc": 0.9972612261772156,
+          "params": 4498,
+          "train_seconds": 19.4,
+          "detection_unseen_attack_names": 0.46213333333333334,
+          "gap_to_target": 0.04294279630943931
+        },
+        {
+          "test_acc": 0.7996362668559261,
+          "false_alarm_rate": 0.0749665327978581,
+          "detection_rate": 0.7047455778072158,
+          "detection_by_family": {
+            "DoS": 0.8797587131367293,
+            "Probe": 0.8682362660057827,
+            "R2L": 0.12097053726169844,
+            "U2R": 0.44776119402985076
+          },
+          "width": 64,
+          "val_acc": 0.9978963136672974,
+          "params": 10018,
+          "train_seconds": 18.9,
+          "detection_unseen_attack_names": 0.4962666666666667,
+          "gap_to_target": 0.029236266855926174
+        }
+      ]
+    }
+  },
+  "summary": {
+    "snn_A": {
+      "test_acc_mean": 0.8044268985095813,
+      "test_acc_std": 0.0,
+      "false_alarm_mean": 0.02821542580578725,
+      "detection_by_family_mean": {
+        "DoS": 0.8182305630026809,
+        "Probe": 0.9144981412639405,
+        "R2L": 0.1220103986135182,
+        "U2R": 0.417910447761194
+      }
+    },
+    "mlp_A": {
+      "test_acc_mean": 0.7733765081618169,
+      "test_acc_std": 0.0,
+      "false_alarm_mean": 0.07579034085058181,
+      "detection_by_family_mean": {
+        "DoS": 0.8146112600536193,
+        "Probe": 0.8996282527881041,
+        "R2L": 0.06447140381282496,
+        "U2R": 0.2835820895522388
+      }
+    },
+    "forest": {
+      "test_acc_mean": 0.7736870120652946,
+      "test_acc_std": 0.0,
+      "false_alarm_mean": 0.027494593759654,
+      "detection_by_family_mean": {
+        "DoS": 0.8036193029490617,
+        "Probe": 0.7608426270136307,
+        "R2L": 0.053032928942807624,
+        "U2R": 0.11940298507462686
+      }
+    }
+  }
+}
