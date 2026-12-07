@@ -1,0 +1,36 @@
+{
+  "real_records_valid": {
+    "train_L1": 1.0,
+    "train_L2": 1.0,
+    "train_L3": 1.0,
+    "test_L1": 1.0,
+    "test_L2": 1.0,
+    "test_L3": 1.0
+  },
+  "random_attack": {
+    "L1": {
+      "valid_before_project": 0.0,
+      "valid_after_project": 1.0,
+      "project_twice_gives_same": true,
+      "frozen_unchanged": true,
+      "features_that_changed": 5,
+      "features_allowed_to_change": 5
+    },
+    "L2": {
+      "valid_before_project": 0.0,
+      "valid_after_project": 1.0,
+      "project_twice_gives_same": true,
+      "frozen_unchanged": true,
+      "features_that_changed": 14,
+      "features_allowed_to_change": 14
+    },
+    "L3": {
+      "valid_before_project": 0.0,
+      "valid_after_project": 1.0,
+      "project_twice_gives_same": true,
+      "frozen_unchanged": true,
+      "features_that_changed": 24,
+      "features_allowed_to_change": 24
+    }
+  }
+}
