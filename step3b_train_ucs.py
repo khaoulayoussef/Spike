@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from step2_project_is_valid import load_nslkdd, FEATURES, CATEGORICAL
 from step1_data_checks import find_file, family
+from testsplit import half_split
 
 
 def encode(train, test):
@@ -30,6 +31,17 @@ def encode(train, test):
         Xtr[c] = Xtr[c].map(cats)
         Xte[c] = Xte[c].map(cats).fillna(-1)
     return Xtr.to_numpy(float), Xte.to_numpy(float)
+
+
+def ucs_features(df, ref):
+    """The 41 features as numbers for the rules (same coding as encode(); the three
+    text columns use the whole numbers of the training file 'ref'). Used by step 4 to
+    feed attacked records to UCS."""
+    X = df[FEATURES].copy()
+    for c in CATEGORICAL:
+        cats = {v: i for i, v in enumerate(sorted(ref[c].unique()))}
+        X[c] = X[c].map(cats).fillna(-1)
+    return X.to_numpy(float)
 
 
 def metrics(pred, y, fam, label, seen):
@@ -66,6 +78,7 @@ def main():
     fam = np.array([family(l) for l in test["label"]])
     seen = set(train["label"].unique())
     label = test["label"].to_numpy()
+    half1 = half_split(label)      # half 1 = pairing, half 2 = attacks (testsplit.py)
 
     os.makedirs("models", exist_ok=True)
     report = {"settings": vars(a), "seeds": {}}
@@ -78,6 +91,9 @@ def main():
         secs = time.time() - t0
         pred = np.asarray(m.predict(Xte)).astype(int)
         r = metrics(pred, yte, fam, label, seen)
+        r["half1_acc"] = float((pred == yte)[half1].mean())
+        r["half2_acc"] = float((pred == yte)[~half1].mean())
+        np.save(f"ucs_pred_seed{s}.npy", pred)
         r["train_seconds"] = round(secs, 1)
         r["rules"] = len(m.population.popSet)
         report["seeds"][str(s)] = r
