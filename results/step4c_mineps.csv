@@ -1,0 +1,7 @@
+seed,setting,level,detector,median_min_eps,share_never_fooled,grid_max
+0,B,L1,SNN,0.3,0.7474489795918368,0.6
+0,B,L1,MLP,0.2,0.6441102756892231,0.6
+0,B,L2,SNN,0.3,0.46938775510204084,0.6
+0,B,L2,MLP,0.6,0.015037593984962405,0.6
+0,B,L3,SNN,0.4,0.0,0.6
+0,B,L3,MLP,0.3,0.0,0.6
