@@ -1,0 +1,17 @@
+seed,level,gamma,delta,what,value
+0,L1,0.0,0.01,certified_share_all,0.31166666666666665
+0,L1,0.0,0.01,certified_share_caught,0.31534569983136596
+0,L1,0.0,0.03,certified_share_all,0.005
+0,L1,0.0,0.03,certified_share_caught,0.00505902192242833
+0,L1,0.0,0.05,certified_share_all,0.0
+0,L1,0.0,0.05,certified_share_caught,0.0
+0,L1,0.0,0.1,certified_share_all,0.0
+0,L1,0.0,0.1,certified_share_caught,0.0
+0,L1,0.0,0.01,attack_success_caught,0.00505902192242833
+0,L1,0.0,0.01,violations,0.0
+0,L1,0.0,0.03,attack_success_caught,0.008431703204047217
+0,L1,0.0,0.03,violations,0.0
+0,L1,0.0,0.05,attack_success_caught,0.011804384485666104
+0,L1,0.0,0.05,violations,0.0
+0,L1,0.0,0.1,attack_success_caught,0.05227655986509275
+0,L1,0.0,0.1,violations,0.0

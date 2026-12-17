@@ -230,7 +230,9 @@ def main():
 
     rows, t0 = [], time.time()
     fine = np.linspace(0.0, 0.30, 301)
-    tag = "step5a_%s_s%d%s" % (a.level, seed, "_nottl" if a.no_ttl else "")
+    tag = "step5a_%s_s%d%s%s%s" % (a.level, seed, "_nottl" if a.no_ttl else "",
+                                   "_T%d" % a.T if a.T != 20 else "",
+                                   "_d%d" % a.draws if a.draws != 1000 else "")
     for g in a.gammas:
         torch.manual_seed(seed)
         model = CertSNN(enc.dim, a.hidden, a.T, g, mask).to(dev)
