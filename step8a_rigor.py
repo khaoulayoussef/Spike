@@ -93,6 +93,7 @@ def main():
         a.model, a.data, a.level, seed, "_nottl" if a.no_ttl else "", name,
         "-".join("%g" % z for z in noises),
         "_h%d" % a.hidden if a.hidden != 128 else "", "_T%d" % a.T if a.T != 20 else "")
+    tag += ("_lr%g" % a.lr if a.lr != 0.002 else "") + ("_ep%d" % a.epochs if a.epochs != 30 else "") + ("_d%d" % a.draws if a.draws != 1000 else "")
     rows, report, t0 = [], {"settings": vars(a), "movable": D["cols"], "runs": {}}, time.time()
 
     def add(nz, d, what, v, lo=None, hi=None):

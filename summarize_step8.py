@@ -12,7 +12,9 @@ if not files:
 import re
 def variant(f):
     h = re.search(r"_h(\d+)", f); t = re.search(r"_T(\d+)", f)
-    return ("h%s" % h.group(1) if h else "h128") + "_" + ("T%s" % t.group(1) if t else "T20")
+    l = re.search(r"_lr(\d+(?:\.\d+)?(?:e-?\d+)?)_", f); e = re.search(r"_ep(\d+)", f); d = re.search(r"_d(\d+)_", f)
+    return (("h%s" % h.group(1) if h else "h128") + "_" + ("T%s" % t.group(1) if t else "T20")
+            + ("_lr%s" % l.group(1) if l else "") + ("_ep%s" % e.group(1) if e else "") + ("_d%s" % d.group(1) if d else ""))
 df = pd.concat([pd.read_csv(f).assign(file=f, variant=variant(f)) for f in files], ignore_index=True)
 keys = ["model", "data", "level", "variant", "noise", "delta", "what"]
 g = df.groupby(keys)["value"]
