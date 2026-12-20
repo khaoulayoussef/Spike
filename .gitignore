@@ -9,3 +9,6 @@ resultsY/
 *.pt
 *.joblib
 *.pkl
+CIC-IDS-2017/
+*.zip
+__pycache__/

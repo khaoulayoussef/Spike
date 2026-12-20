@@ -148,6 +148,9 @@ def rates(pred, y):
 def load_data(a, dev):
     """same data, same split, same movable columns as step 4k (NSL-KDD) and step 5a (UNSW-NB15)"""
     seed = a.seed
+    if a.data == "cic":
+        import cic_loader
+        return cic_loader.load_cic(a, dev)
     if a.data == "nsl":
         tr = load_nslkdd(find_file("KDDTrain+.txt"))
         te = load_nslkdd(find_file("KDDTest+.txt"))
@@ -197,7 +200,7 @@ def load_data(a, dev):
     X0_np = enc.transform(te.iloc[idx].reset_index(drop=True))
     return dict(Xtr=t(Xall[~va_mask]), ytr=t(yall[~va_mask]), Xva=t(Xall[va_mask]), yva=t(yall[va_mask]),
                 X1=t(X1_np), y1_np=yte[half1], X0=t(X0_np), X0_np=X0_np, mask=mask, cols=cols,
-                cidx=cidx, dim=dim)
+                cidx=cidx, dim=dim, te=te, enc=enc, half1=half1, yte=yte, idx=idx, pool=pool)
 
 
 def main():
