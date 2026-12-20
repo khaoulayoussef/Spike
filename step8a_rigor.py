@@ -31,6 +31,7 @@ from scipy.stats import norm
 
 import step7a_mlp_gaussian as M
 from step3_train_models import SpikeFn, train as snn_train
+from step9_bernoulli_mlp import BernMLP
 from step4k_spikecert import CertSNN, attack as snn_attack, lower_bound, p_attack, tv_bound
 
 
@@ -47,7 +48,7 @@ def wilson(k, n, z=1.96):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", choices=["snn", "mlp"], required=True)
+    ap.add_argument("--model", choices=["snn", "mlp", "mlpb"], required=True)
     ap.add_argument("--data", choices=["nsl", "unsw"], default="unsw")
     ap.add_argument("--level", default="L1")
     ap.add_argument("--seed", type=int, default=0)
@@ -87,8 +88,9 @@ def main():
     if a.n_clean and a.n_clean < len(y1):
         sel = np.sort(np.random.default_rng(1).choice(len(y1), a.n_clean, replace=False))
         X1, y1 = X1[torch.tensor(sel, device=dev)], y1[sel]
-    noises = a.gammas if a.model == "snn" else a.sigmas
-    name = "gamma" if a.model == "snn" else "sigma"
+    bern = a.model in ("snn", "mlpb")          # Bernoulli-spike noise (floor gamma); mlp = Gaussian sigma
+    noises = a.gammas if bern else a.sigmas
+    name = "gamma" if bern else "sigma"
     tag = "step8a_%s_%s_%s_s%d%s_%s%s%s%s" % (
         a.model, a.data, a.level, seed, "_nottl" if a.no_ttl else "", name,
         "-".join("%g" % z for z in noises),
@@ -104,6 +106,9 @@ def main():
         torch.manual_seed(seed)
         if a.model == "snn":
             model = CertSNN(D["dim"], a.hidden, a.T, nz, mask).to(dev)
+            va = snn_train(model, D["Xtr"], D["ytr"], D["Xva"], D["yva"], a.epochs, a.lr, a.batch)
+        elif a.model == "mlpb":
+            model = BernMLP(D["dim"], a.hidden, a.T, nz, mask).to(dev)
             va = snn_train(model, D["Xtr"], D["ytr"], D["Xva"], D["yva"], a.epochs, a.lr, a.batch)
         else:
             model = M.MLP(D["dim"], a.hidden, nz, mask).to(dev)
@@ -135,7 +140,7 @@ def main():
         add(nz, 0.0, "caught_share_all", float(caught.mean()), *cl)
         cert, cert2 = {}, {}
         for d in a.deltas:
-            if a.model == "snn":
+            if bern:
                 c = caught & ((plow - tv_bound(xm, nz, d, a.T)) > 0.5)
             else:
                 plc = np.clip(plow, 0.0, 1 - 1e-12)
@@ -154,7 +159,7 @@ def main():
         # 3. strong attack (PGD + EOT, inside the box)
         for d in a.deltas:
             fooled = np.zeros(N, bool)
-            if a.model == "snn":
+            if bern:
                 gens = [Xa for sl in a.slopes for Xa in snn_attack(model, D["X0"], mask, d, a.steps, a.eot, a.restarts, sl)]
             else:
                 gens = M.attack(model, D["X0"], mask, d, a.steps, a.eot, a.restarts)
