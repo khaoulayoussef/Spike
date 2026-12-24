@@ -88,6 +88,8 @@ def main():
     ap.add_argument("--lr", type=float, default=0.002)
     ap.add_argument("--batch", type=int, default=512)
     ap.add_argument("--no-ttl", action="store_true")
+    ap.add_argument("--split", choices=["random", "time"], default="random", help="CIC only: random stratified or time-based split")
+    ap.add_argument("--records", action="store_true", help="also save one 0/1 row per attack record (for the paired test)")
     ap.add_argument("--smoke", action="store_true")
     a = ap.parse_args()
     if a.n0 % 2 == 0:
@@ -109,6 +111,8 @@ def main():
                                          "g" if bern else "s", "-".join("%g" % z for z in (a.gammas if bern else a.sigmas)))
     if a.per_cat:
         tag += "_pc%d" % a.per_cat
+    if a.split == "time":
+        tag += "_time"
     y1 = D["y1_np"]
     for nz in (a.gammas if bern else a.sigmas):
         t0 = time.time()
@@ -135,6 +139,7 @@ def main():
             thr.append(("fpr%.2f" % f, float(np.sort(neg)[::-1][k])))
         print("\n%s %.2f | val %.4f | clean half 1: %d normal, %d attack rows | [%.0f s]"
               % ("gamma" if bern else "sigma", nz, va, len(neg), len(pos), time.time() - t0))
+        rec = pd.DataFrame({"category": cat0})
         for lab, t in thr:
             fa, tpr = float((neg > t).mean()), float((pos > t).mean())
             caught = sc > t
@@ -148,6 +153,8 @@ def main():
                 else:
                     tau = np.full(N, 2 * norm.cdf(d * np.sqrt(m) / (2 * nz)) - 1)
                 cert = caught & ((plow - tau) > t)
+                rec["caught_%s" % lab] = caught.astype(int)
+                rec["cert_%s_%.2f" % (lab, d)] = cert.astype(int)
                 line += " cert@%.2f %.3f |" % (d, cert.mean())
                 for c in ["ALL"] + sorted(set(cat0)):
                     sel = np.ones(N, bool) if c == "ALL" else (cat0 == c)
@@ -168,6 +175,8 @@ def main():
             for _, r in dd.iterrows():
                 print("     %-18s %4d  %.2f  %.2f" % (r.category, r.n, r.caught, r.certified))
         df.to_csv(tag + "_results.csv", index=False)
+        if a.records:
+            rec.to_csv(tag + "_records.csv", index=False)
     print("\nSTEP 10 DONE. Saved %s_results.csv" % tag)
 
 

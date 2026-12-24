@@ -48,6 +48,15 @@ def norm(c):
     return re.sub(r"[^a-z0-9]", "", str(c).lower())
 
 
+def day_key(name):
+    """Chronological order of the CIC-IDS2017 files (Mon..Fri, morning before afternoon) from the file name."""
+    n = name.lower()
+    d = {"monday": 0, "tuesday": 1, "wednesday": 2, "thursday": 3, "friday": 4}
+    base = next((v for k, v in d.items() if k in n), 5)
+    sub = 0.0 if "morning" in n else (0.5 if "portscan" in n else (0.75 if "ddos" in n else 0.25 if "afternoon" in n else 0.0))
+    return base + sub
+
+
 def read_all(folder):
     files = sorted(glob.glob(os.path.join(folder, "**", "*.csv"), recursive=True))
     if not files:
@@ -63,6 +72,20 @@ def read_all(folder):
     for f in files:
         df = pd.read_csv(f, encoding="latin-1", low_memory=False)
         df.columns = [str(c).strip() for c in df.columns]
+        df["_trank"] = day_key(os.path.basename(f)) * 1e7 + np.arange(len(df))
+        ts = [c for c in df.columns if norm(c) == "timestamp"]
+        if ts:
+            # CIC-IDS2017 timestamps look like '7/7/2017 8:59' (month/day, 12-hour clock WITHOUT am/pm).
+            # The capture runs 8:00-17:00, so an hour from 1 to 7 is an afternoon hour: add 12. [VERIFY]
+            t = pd.to_datetime(df[ts[0]], format="mixed", dayfirst=False, errors="coerce")
+            hr = t.dt.hour
+            t = t + pd.to_timedelta(np.where((hr >= 1) & (hr <= 7), 12, 0), unit="h")
+            ok = t.notna().to_numpy()
+            print("    Timestamp column found: %d of %d parsed, %s -> %s" % (ok.sum(), len(df), t.min(), t.max()))
+            if ok.sum() > 100:
+                df["_trank"] = np.where(ok, t.astype("int64").to_numpy() / 1e9, df["_trank"])
+                df["_trank"] = df["_trank"].astype(float)
+                df["_trank"] += np.arange(len(df)) * 1e-6      # break ties by row order
         parts.append(df)
         print("  read %-52s %8d rows, %d columns" % (os.path.basename(f), len(df), df.shape[1]))
     cols = [set(p.columns) for p in parts]
@@ -78,13 +101,15 @@ def clean(df):
     if not lab:
         raise SystemExit("No column named Label. Columns: %s" % list(df.columns)[:15])
     lab = lab[0]
+    rank = df["_trank"].to_numpy(dtype=np.float64) if "_trank" in df.columns else np.arange(len(df), dtype=np.float64)
+    df = df.drop(columns=["_trank"], errors="ignore")
     cat = df[lab].astype(str).str.strip().str.replace(r"[^\x20-\x7e]", "-", regex=True)
     num = df.drop(columns=[lab])
     num = num[[c for c in num.columns if not ID_PAT.match(norm(c))]]
     num = num.apply(pd.to_numeric, errors="coerce")
     num = num.loc[:, num.notna().any()]
     ok = np.isfinite(num.to_numpy(dtype=np.float64)).all(axis=1)
-    num, cat = num[ok].reset_index(drop=True), cat[ok].reset_index(drop=True)
+    num, cat, rank = num[ok].reset_index(drop=True), cat[ok].reset_index(drop=True), rank[ok]
     num = num.loc[:, num.nunique() > 1]                      # constant columns carry nothing
     print("  rows with NaN/inf removed: %d | numeric columns kept: %d" % ((~ok).sum(), num.shape[1]))
     y = (~cat.str.lower().str.contains("benign|attempted")).astype(int).to_numpy()
@@ -95,7 +120,7 @@ def clean(df):
     keep = ~dup & ~conflict
     print("  exact duplicates removed: %d | rows with a feature vector under two labels removed: %d"
           % (dup.sum(), (conflict & ~dup).sum()))
-    return num[keep].reset_index(drop=True), cat[keep].reset_index(drop=True), y[keep]
+    return num[keep].reset_index(drop=True), cat[keep].reset_index(drop=True), y[keep], rank[keep]
 
 
 def strat_split(cat, frac, seed):
@@ -104,6 +129,17 @@ def strat_split(cat, frac, seed):
     for c in sorted(set(cat)):
         idx = np.where(cat == c)[0]
         idx = idx[rng.permutation(len(idx))]
+        first[idx[: int(round(frac * len(idx)))]] = True
+    return first
+
+
+def time_split(cat, rank, frac):
+    """Per category, the EARLIEST frac of the flows (file day order, then row order) go to training, the later ones to test.
+    Every category appears on both sides; the test flows always come after the training flows of the same category."""
+    first = np.zeros(len(cat), bool)
+    for c in sorted(set(cat)):
+        idx = np.where(cat == c)[0]
+        idx = idx[np.argsort(rank[idx], kind="stable")]
         first[idx[: int(round(frac * len(idx)))]] = True
     return first
 
@@ -139,13 +175,18 @@ class CICEncoder:
 def load_cic(a, dev):
     seed = a.seed
     print("Reading CIC-IDS2017 from", a.cic_dir)
-    X, cat, y = clean(read_all(a.cic_dir))
+    X, cat, y, rank = clean(read_all(a.cic_dir))
     if a.smoke:
         sel = np.random.default_rng(0).choice(len(y), min(20000, len(y)), replace=False)
-        X, cat, y = X.iloc[sel].reset_index(drop=True), cat.iloc[sel].reset_index(drop=True), y[sel]
+        X, cat, y, rank = X.iloc[sel].reset_index(drop=True), cat.iloc[sel].reset_index(drop=True), y[sel], rank[sel]
     print("  categories:", dict(pd.Series(cat).value_counts()))
     cat = cat.to_numpy()
-    is_tr = strat_split(cat, 0.6, SPLIT_SEED)
+    if getattr(a, "split", "random") == "time":
+        is_tr = time_split(cat, rank, 0.6)
+        print("  split: TIME (per category, earliest 60%% train, latest 40%% test). [VERIFY] the row order of the csv files "
+              "is assumed chronological; the Spearman values printed above should be close to 1 where a Timestamp exists.")
+    else:
+        is_tr = strat_split(cat, 0.6, SPLIT_SEED)
     if a.max_train and is_tr.sum() > a.max_train:
         tr_idx = np.where(is_tr)[0]
         keep = np.random.default_rng(SPLIT_SEED).choice(tr_idx, a.max_train, replace=False)
