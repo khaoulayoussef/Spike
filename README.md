@@ -1,7 +1,7 @@
 # SpikeCheck
 
 Do spiking intrusion detectors really resist attacks? Evidence at equal accuracy.
-(Projet de master, ISSAT Kasserine. Working title.)
+(Projet de master, anonymous. Working title.)
 
 ## Où on en est : checkpoint 1
 
