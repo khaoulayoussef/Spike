@@ -14,11 +14,13 @@ from scipy.stats import binomtest
 data, level = sys.argv[1], sys.argv[2]
 nottl = "_nottl" if (len(sys.argv) > 3 and sys.argv[3] == "nottl") else ""
 col = sys.argv[4] if len(sys.argv) > 4 else "cert_natural_0.10"
+suffix = sys.argv[5] if len(sys.argv) > 5 else ""
+seeds = [int(z) for z in sys.argv[6].split(",")] if len(sys.argv) > 6 else [0, 1, 2]
 models = {"snn": "g0.4", "mlpb": "g0.4", "mlp": "s0.5"}
 rng = np.random.default_rng(0)
 
 def load(model, seed):
-    f = glob.glob("step10_%s_%s_%s_s%d%s_%s_records.csv" % (model, data, level, seed, nottl, models[model]))
+    f = glob.glob("step10_%s_%s_%s_s%d%s_%s%s_records.csv" % (model, data, level, seed, nottl, models[model], suffix))
     if len(f) != 1:
         raise SystemExit("Missing or ambiguous file for %s seed %d: %s" % (model, seed, f))
     return pd.read_csv(f[0])
@@ -32,7 +34,7 @@ pairs = [("snn", "mlpb"), ("snn", "mlp"), ("mlpb", "mlp")]
 for a, b in pairs:
     allA, allB = [], []
     print("\n%s  minus  %s   (certified share of attack records, column %s)" % (a, b, col))
-    for s in (0, 1, 2):
+    for s in seeds:
         A, B = load(a, s), load(b, s)
         if len(A) != len(B) or not (A["category"].values == B["category"].values).all():
             print("  seed %d: the two files do not hold the same records, pairing impossible" % s)
