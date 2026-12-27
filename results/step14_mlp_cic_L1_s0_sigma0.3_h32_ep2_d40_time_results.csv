@@ -1,0 +1,13 @@
+model,data,level,seed,noise,delta,what,value,ci_lo,ci_hi
+mlp,cic,L1,0,0.3,0.0,acc_half1,0.8452113028257064,0.833669783693099,0.8560902108068084
+mlp,cic,L1,0,0.3,0.0,detection_half1,0.0,0.0,0.006167860335597365
+mlp,cic,L1,0,0.3,0.0,false_alarm_half1,0.0,0.0,0.0011352777269479754
+mlp,cic,L1,0,0.3,0.0,caught_share_all,0.0,0.0,0.06017393047793289
+mlp,cic,L1,0,0.3,0.02,certified_share_all_tvrule,0.0,0.0,0.06017393047793289
+mlp,cic,L1,0,0.3,0.02,certified_share_all,0.0,0.0,0.06017393047793289
+mlp,cic,L1,0,0.3,0.05,certified_share_all_tvrule,0.0,0.0,0.06017393047793289
+mlp,cic,L1,0,0.3,0.05,certified_share_all,0.0,0.0,0.06017393047793289
+mlp,cic,L1,0,0.3,0.02,fooled_share_caught,0.0,0.0,0.7934567085261071
+mlp,cic,L1,0,0.3,0.02,violations,0.0,,
+mlp,cic,L1,0,0.3,0.05,fooled_share_caught,0.0,0.0,0.7934567085261071
+mlp,cic,L1,0,0.3,0.05,violations,0.0,,
