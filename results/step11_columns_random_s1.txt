@@ -1,0 +1,2 @@
+pick = random, 14 columns (L1 had 14, overlap with L1: 5)
+movable: dur, dbytes, dload, dloss, sinpkt, sjit, swin, tcprtt, trans_depth, response_body_len, ct_dst_sport_ltm, ct_dst_src_ltm, ct_flw_http_mthd, ct_srv_dst
