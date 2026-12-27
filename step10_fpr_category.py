@@ -90,6 +90,7 @@ def main():
     ap.add_argument("--no-ttl", action="store_true")
     ap.add_argument("--split", choices=["random", "time"], default="random", help="CIC only: random stratified or time-based split")
     ap.add_argument("--records", action="store_true", help="also save one 0/1 row per attack record (for the paired test)")
+    ap.add_argument("--suffix", default="", help="text added at the end of the output file names (used by step 11)")
     ap.add_argument("--smoke", action="store_true")
     a = ap.parse_args()
     if a.n0 % 2 == 0:
@@ -113,6 +114,7 @@ def main():
         tag += "_pc%d" % a.per_cat
     if a.split == "time":
         tag += "_time"
+    tag += a.suffix
     y1 = D["y1_np"]
     for nz in (a.gammas if bern else a.sigmas):
         t0 = time.time()
