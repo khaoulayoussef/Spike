@@ -221,4 +221,4 @@ def load_cic(a, dev):
     return dict(Xtr=t(Xall[~va_mask]), ytr=t(ytr[~va_mask].astype(np.int64)), Xva=t(Xall[va_mask]),
                 yva=t(ytr[va_mask].astype(np.int64)), X1=t(X1_np), y1_np=yte[half1].astype(np.int64),
                 X0=t(X0_np), X0_np=X0_np, mask=mask, cols=cols, cidx=cidx, dim=enc.dim,
-                te=te_df, enc=enc, half1=half1, yte=yte, idx=idx, pool=pool, cats=cte)
+                te=te_df, enc=enc, half1=half1, yte=yte, idx=idx, pool=pool, cats=cte, rte=rank[~is_tr])
